@@ -6,6 +6,25 @@ window.matchMedia('(max-width:900px)').addEventListener('change',closeMenu);
 nav?.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav?.classList.contains('open')){closeMenu();toggle.focus();}});
 document.addEventListener('click',e=>{if(!e.target.closest('.site-header'))closeMenu();});
+if (nav && toggle) {
+  document.documentElement.classList.add('menu-ready');
+  const header = toggle.closest('.site-header');
+  header.addEventListener('focusout', e => {
+    if (e.relatedTarget && !header.contains(e.relatedTarget)) closeMenu();
+  });
+}
+// Keep topic navigation after the main article in keyboard order on small screens.
+const topics = document.getElementById('directions');
+if (topics) {
+  const narrow = window.matchMedia('(max-width:760px)');
+  const article = document.querySelector('.project-body');
+  function placeTopics() {
+    if (narrow.matches) article.after(topics);
+    else article.before(topics);
+  }
+  placeTopics();
+  narrow.addEventListener('change', placeTopics);
+}
 const movies=[...document.querySelectorAll('video')];
 movies.forEach(movie=>movie.addEventListener('play',()=>movies.forEach(other=>{if(other!==movie)other.pause();})));
 document.querySelectorAll('details').forEach(details=>details.addEventListener('toggle',()=>{if(!details.open)details.querySelectorAll('video').forEach(v=>v.pause());}));
